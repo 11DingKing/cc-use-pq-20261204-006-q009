@@ -1,0 +1,4 @@
+node_modules/
+*.sqlite*
+coverage/
+.DS_Store
