@@ -1,6 +1,7 @@
 import { compareRelease, grantInventory, releaseEvidence } from './explain.mjs';
 import { noticeInbox, resolutionHistory } from './recipient.mjs';
 import { previewStop, receiptMatrix } from './preview.mjs';
+import { revisionEvidence, revisionInbox, revisionMatrix } from './revision.mjs';
 import { languageCoverage, nextWindow } from '../lineage/scope.mjs';
 import { closure, nodeOf } from '../lineage/nodes.mjs';
 import { scan } from '../lineage/vetting.mjs';
@@ -80,6 +81,7 @@ const views = { lineage, coverage, detail, releases, influence, 'pending-stops':
   'next-window': nextWindow, 'language-coverage': languageCoverage,
   'preview-stop': previewStop, 'receipt-matrix': receiptMatrix, 'release-evidence': releaseEvidence, 'compare-releases': compareRelease,
   'grant-inventory': grantInventory, 'notice-inbox': noticeInbox, 'resolution-history': resolutionHistory,
+  'revision-matrix': revisionMatrix, 'revision-inbox': revisionInbox, 'revision-evidence': revisionEvidence,
 };
 
 export function query(state, actor, raw, atValue, { historical = false } = {}) {

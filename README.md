@@ -23,6 +23,16 @@ npm run build
 4. 编辑人员通过 `preview` 查询拟发布资料的资格，然后以 `propose-release` 固定发布范围和授权依据。独立审核员提交 `approve-release` 时需提交原发布单的 `seal`。编辑在起效后办理 `publish-release`。接收方提交 `collect` 后可用 `packet` 查询自己的清单摘要。
 5. 管理员可撤回授权、隔离上游资料或撤回发布。到期清理由 `process-expired` 分批办理。停用通知只发给已领取者。接收方提交 `ack-stop`，审核员以 `review-stop` 独立处理。退回后可用 `resubmit-stop` 提交新证据，已有回证和决定按办理顺序保留。
 
+## 换版办理
+
+材料包内某语种译文需要修订、而原来源与授权仍然合法时，按真实换版办理，而不是撤回原发布：
+
+1. 经办人用 `propose-revision` 指认原发布单、逐语种给出 `replacement`（被替换资料与同语种修订资料的对应关系），并固定与原约定一致的用途、接收方、语种和许可窗口。系统核对修订资料与原发放语种对应、原约定用途与接收范围，并重新扫描授权依据、隔离状态和最低独立来源。用途、接收范围或窗口超出原约定，或权利基础变化超约的，以 `revision_scope`/`release_not_eligible` 拒绝，应改用 `propose-release` 走新发布审核。
+2. 独立审核员用 `approve-revision` 提交换版计划 `seal`；原经办人在起效后 `publish-revision` 发布后继版。原发布单的 `seal` 与已发放包摘要保持不变，审核人员可用 `revision-evidence` 分别核对原清单凭据与实际修订凭据。
+3. 接收人尚未领用老版的，只能 `collect` 当时有效的后继版并 `confirm-collection`；已经领用老版的，可在换版过渡期内继续取用老版，领取补发的修订内容后提交 `confirm-switch`，经审核员 `review-switch` 通过才认作正式切换，账上同步登记旧受影响内容的停用（`retired`）。退回后用 `resubmit-switch` 补正，历次回执按顺序保留。
+4. 过渡边界：老版仍在自身许可窗口且来源未被隔离时，已领用者可继续取用；接收人未接受换版即到达原许可终点，或旧版依赖来源在过渡期内被隔离的，老发布单立即失效，不得再以过渡为由取用。后继版若涉及另一来源限制，按其自身固定的授权与隔离结果独立判断能否交付。无需替换的内容继续按原授权使用。
+5. 接收人用 `revision-inbox` 查看本人的领取、确认与补正待办；审核人员用 `revision-matrix` 逐接收人区分「领了新内容（revised_collected）」「已正式切换（switched）」与「旧内容因独立安全变更被停用（independentStop）」，并核对旧内容停用进度。
+
 查询文件使用 `{ "view": "...", "args": { ... } }`。接收方可通过 `notice-inbox` 查看自己的待办，审核台账的人员可以查询 `pending-stops` 和 `receipt-matrix`。有权限的人员可以按发布单与接收方查询 `resolution-history`。带分页的查询可接收 `limit` 和 `after`，从返回的 `next` 继续。各项输入示例见 `examples/scenario.mjs` 和 `examples/acceptance.mjs`。
 
 ## 核验与恢复

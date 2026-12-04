@@ -4,6 +4,12 @@ import { allowed } from '../rights/registry.mjs';
 import { clock, digest, fields, hash, id, own, pick, requireFact, text } from '../rights/values.mjs';
 import { releaseOf, releaseStatus } from './outbox.mjs';
 
+function publishedSuccessor(state, item) {
+  const candidate = item.supersededBy ? own(state.releases, item.supersededBy) : null;
+  return candidate && candidate.published && !candidate.invalidated &&
+    candidate.approved?.decision !== 'deny' ? candidate : null;
+}
+
 export function packet(state, item, recipient) {
   const body = {
     schema: 1, release: item.id, recipient, purpose: item.purpose,
@@ -25,6 +31,11 @@ function accessible(state, item, actor, at) {
 export function collect(state, actor, raw, context) {
   fields(raw, ['kind', 'release']);
   const item = releaseOf(state, raw.release);
+  // 后继版已发布后，尚未领用老版者只能取得当时有效的版；已领用者的重复领取仍返回原回证。
+  if (!own(item.deliveries, actor)) {
+    const successor = publishedSuccessor(state, item);
+    requireFact(!successor, 'superseded_release', '该发布单已换版，请领取后继版 ' + (successor?.id ?? ''));
+  }
   accessible(state, item, actor, context.now);
   const former = own(item.deliveries, actor);
   if (former) return { release: item.id, recipient: actor, digest: former.digest, status: 'collected' };
@@ -40,6 +51,7 @@ export function download(state, actor, raw, at) {
   accessible(state, item, actor, at);
   const delivery = own(item.deliveries, actor);
   requireFact(delivery, 'not_collected', '请先正式登记领取');
+  requireFact(!delivery.retired, 'switched_release', '已确认切换，老版资料不得继续取用');
   const output = packet(state, item, actor);
   requireFact(delivery.digest === output.digest, 'packet_integrity', '发布物与登记摘要不同');
   return output;

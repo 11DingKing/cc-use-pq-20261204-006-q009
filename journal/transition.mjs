@@ -6,6 +6,7 @@ import { holdNode, recoverNode } from '../lineage/holds.mjs';
 import { approveRelease, invalidateMatching, proposeRelease, publishRelease, withdrawRelease } from '../distribution/outbox.mjs';
 import { collect, confirmCollection, acknowledgeStop, reviewStop, resubmitStop } from '../distribution/receipts.mjs';
 import { processExpired } from '../distribution/expiration.mjs';
+import { proposeRevision, approveRevision, publishRevision, confirmSwitch, reviewSwitch, resubmitSwitch } from '../distribution/revision.mjs';
 
 function withdraw(state, actor, raw, context) {
   const id = withdrawGrant(state, actor, raw, context);
@@ -29,6 +30,9 @@ const handlers = {
   'publish-release': publishRelease, 'withdraw-release': withdrawRelease,
   collect, 'confirm-collection': confirmCollection,
   'ack-stop': acknowledgeStop, 'review-stop': reviewStop, 'resubmit-stop': resubmitStop, 'process-expired': processExpired,
+  'propose-revision': proposeRevision, 'approve-revision': approveRevision,
+  'publish-revision': publishRevision,
+  'confirm-switch': confirmSwitch, 'review-switch': reviewSwitch, 'resubmit-switch': resubmitSwitch,
 };
 
 export function apply(previous, entry) {
